@@ -7,6 +7,8 @@ local UserInputService = game:GetService("UserInputService")
 local Players = game:GetService("Players")
 
 local states = {}
+local toggles = {}
+local scriptsToCleanup = {}
 
 if playerGui:FindFirstChild("CustomMenuGui") then
     playerGui.CustomMenuGui:Destroy()
@@ -87,7 +89,6 @@ for i = 1, 30 do
     snowflake.ImageTransparency = math.random(20, 60) / 100
     snowflake.Parent = topSnowContainer
     snowflake.ZIndex = 2
-    
     local flakeTween = TweenService:Create(snowflake, TweenInfo.new(math.random(6, 12), Enum.EasingStyle.Linear, Enum.EasingDirection.Out, -1, false, 0), {
         Position = UDim2.new(math.random(), 0, 1.2, 0),
         Rotation = 360
@@ -132,7 +133,7 @@ avatarStroke.Thickness = 2
 avatarStroke.Parent = avatar
 
 local nameLabel = Instance.new("TextLabel")
-nameLabel.Size = UDim2.new(1, -120, 0, 30)
+nameLabel.Size = UDim2.new(0, 200, 0, 30)
 nameLabel.Position = UDim2.new(0, 110, 0, 15)
 nameLabel.BackgroundTransparency = 1
 nameLabel.Text = "kwitypae"
@@ -144,7 +145,7 @@ nameLabel.Parent = profileFrame
 nameLabel.ZIndex = 4
 
 local statusLabel = Instance.new("TextLabel")
-statusLabel.Size = UDim2.new(1, -120, 0, 30)
+statusLabel.Size = UDim2.new(0, 200, 0, 30)
 statusLabel.Position = UDim2.new(0, 110, 0, 45)
 statusLabel.BackgroundTransparency = 1
 statusLabel.Text = "OWNER👑"
@@ -169,6 +170,36 @@ task.spawn(function()
         task.wait(0.05)
     end
 end)
+
+-- ============ ВКЛАДКИ (ЩИТ / ДЖОЙСТИК) ============
+local tabsFrame = Instance.new("Frame")
+tabsFrame.Size = UDim2.new(0, 70, 0, 30)
+tabsFrame.Position = UDim2.new(1, -160, 0, 55)
+tabsFrame.BackgroundTransparency = 1
+tabsFrame.Parent = profileFrame
+tabsFrame.ZIndex = 4
+
+local shieldBtn = Instance.new("TextButton")
+shieldBtn.Size = UDim2.new(0, 30, 0, 30)
+shieldBtn.Position = UDim2.new(0, 0, 0, 0)
+shieldBtn.BackgroundColor3 = Color3.fromRGB(245, 222, 179) -- Бежевый
+shieldBtn.Text = "🛡"
+shieldBtn.TextSize = 18
+shieldBtn.Font = Enum.Font.GothamBold
+shieldBtn.Parent = tabsFrame
+shieldBtn.ZIndex = 5
+local sc = Instance.new("UICorner", shieldBtn); sc.CornerRadius = UDim.new(1, 0)
+
+local joystickBtn = Instance.new("TextButton")
+joystickBtn.Size = UDim2.new(0, 30, 0, 30)
+joystickBtn.Position = UDim2.new(0, 40, 0, 0)
+joystickBtn.BackgroundColor3 = Color3.fromRGB(245, 222, 179) -- Бежевый
+joystickBtn.Text = "🕹"
+joystickBtn.TextSize = 18
+joystickBtn.Font = Enum.Font.GothamBold
+joystickBtn.Parent = tabsFrame
+joystickBtn.ZIndex = 5
+local jc = Instance.new("UICorner", joystickBtn); jc.CornerRadius = UDim.new(1, 0)
 
 -- ============ СПИСОК ИГРОКОВ ============
 local playersList = Instance.new("ScrollingFrame")
@@ -243,7 +274,6 @@ for i = 1, 40 do
     bigSnow.ImageTransparency = math.random(10, 50) / 100
     bigSnow.Parent = bottomSnowContainer
     bigSnow.ZIndex = 6
-    
     local flakeTween = TweenService:Create(bigSnow, TweenInfo.new(math.random(3, 7), Enum.EasingStyle.Linear, Enum.EasingDirection.Out, -1, false, 0), {
         Position = UDim2.new(math.random(), 0, 1.3, 0),
         Rotation = math.random(-360, 360)
@@ -253,7 +283,6 @@ end
 
 -- ============ НОВОГОДНИЕ ДЕКОРАЦИИ ВНИЗУ ============
 local snowman = Instance.new("ImageLabel")
-snowman.Name = "Snowman"
 snowman.Size = UDim2.new(0, 100, 0, 100)
 snowman.Position = UDim2.new(0, 10, 1, -110)
 snowman.BackgroundTransparency = 1
@@ -265,7 +294,6 @@ snowman.Active = false
 snowman.Interactable = false
 
 local tree = Instance.new("ImageLabel")
-tree.Name = "Tree"
 tree.Size = UDim2.new(0, 120, 0, 140)
 tree.Position = UDim2.new(1, -130, 1, -150)
 tree.BackgroundTransparency = 1
@@ -277,7 +305,6 @@ tree.Active = false
 tree.Interactable = false
 
 local gift = Instance.new("ImageLabel")
-gift.Name = "Gift"
 gift.Size = UDim2.new(0, 80, 0, 80)
 gift.Position = UDim2.new(1, -220, 1, -90)
 gift.BackgroundTransparency = 1
@@ -310,35 +337,65 @@ for i = 1, 10 do
     bulbCorner.Parent = bulb
 end
 
--- ============ КОНТЕЙНЕР ДЛЯ КНОПОК ============
-local scroll = Instance.new("ScrollingFrame")
-scroll.Size = UDim2.new(1, -20, 1, -290)
-scroll.Position = UDim2.new(0, 10, 0, 200)
-scroll.BackgroundTransparency = 1
-scroll.BorderSizePixel = 0
-scroll.ScrollBarThickness = 4
-scroll.ScrollBarImageColor3 = Color3.fromRGB(255, 50, 50)
-scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
-scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
-scroll.Parent = menu
-scroll.ZIndex = 4
+-- ============ КОНТЕЙНЕРЫ ДЛЯ КНОПОК (ВКЛАДКИ) ============
+local scrollShield = Instance.new("ScrollingFrame")
+scrollShield.Size = UDim2.new(1, -20, 1, -290)
+scrollShield.Position = UDim2.new(0, 10, 0, 200)
+scrollShield.BackgroundTransparency = 1
+scrollShield.BorderSizePixel = 0
+scrollShield.ScrollBarThickness = 4
+scrollShield.ScrollBarImageColor3 = Color3.fromRGB(255, 50, 50)
+scrollShield.CanvasSize = UDim2.new(0, 0, 0, 0)
+scrollShield.AutomaticCanvasSize = Enum.AutomaticSize.Y
+scrollShield.Parent = menu
+scrollShield.ZIndex = 4
+scrollShield.Visible = true
 
-local listLayout = Instance.new("UIListLayout")
-listLayout.Padding = UDim.new(0, 10)
-listLayout.SortOrder = Enum.SortOrder.LayoutOrder
-listLayout.Parent = scroll
+local listLayoutShield = Instance.new("UIListLayout")
+listLayoutShield.Padding = UDim.new(0, 10)
+listLayoutShield.SortOrder = Enum.SortOrder.LayoutOrder
+listLayoutShield.Parent = scrollShield
 
--- Система переключателей
-local toggles = {}
-local scriptsToCleanup = {}
+local scrollJoystick = Instance.new("ScrollingFrame")
+scrollJoystick.Size = UDim2.new(1, -20, 1, -290)
+scrollJoystick.Position = UDim2.new(0, 10, 0, 200)
+scrollJoystick.BackgroundTransparency = 1
+scrollJoystick.BorderSizePixel = 0
+scrollJoystick.ScrollBarThickness = 4
+scrollJoystick.ScrollBarImageColor3 = Color3.fromRGB(255, 50, 50)
+scrollJoystick.CanvasSize = UDim2.new(0, 0, 0, 0)
+scrollJoystick.AutomaticCanvasSize = Enum.AutomaticSize.Y
+scrollJoystick.Parent = menu
+scrollJoystick.ZIndex = 4
+scrollJoystick.Visible = false
 
-local function createToggle(name, onFunc, offFunc)
+local listLayoutJoystick = Instance.new("UIListLayout")
+listLayoutJoystick.Padding = UDim.new(0, 10)
+listLayoutJoystick.SortOrder = Enum.SortOrder.LayoutOrder
+listLayoutJoystick.Parent = scrollJoystick
+
+-- Переключение вкладок
+shieldBtn.MouseButton1Click:Connect(function()
+    scrollShield.Visible = true
+    scrollJoystick.Visible = false
+    shieldBtn.BackgroundColor3 = Color3.fromRGB(200, 180, 140)
+    joystickBtn.BackgroundColor3 = Color3.fromRGB(245, 222, 179)
+end)
+joystickBtn.MouseButton1Click:Connect(function()
+    scrollShield.Visible = false
+    scrollJoystick.Visible = true
+    shieldBtn.BackgroundColor3 = Color3.fromRGB(245, 222, 179)
+    joystickBtn.BackgroundColor3 = Color3.fromRGB(200, 180, 140)
+end)
+
+-- Функция создания переключателя
+local function createToggle(parent, name, onFunc, offFunc)
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(1, 0, 0, 40)
     btn.BackgroundColor3 = Color3.fromRGB(30, 10, 10)
     btn.Text = ""
     btn.AutoButtonColor = false
-    btn.Parent = scroll
+    btn.Parent = parent
     btn.ZIndex = 5
 
     local btnCorner = Instance.new("UICorner")
@@ -402,8 +459,8 @@ local function createToggle(name, onFunc, offFunc)
     end)
 end
 
--- 1. PRIVATE COINS
-createToggle("PRIVATE COINS", 
+-- ============ ФУНКЦИИ СТРАНИЦЫ ЩИТА ============
+createToggle(scrollShield, "PRIVATE COINS", 
 function()
     local coinConnection = workspace.DescendantAdded:Connect(function(desc)
         if desc:IsA("BasePart") and (desc.Name:lower():find("coin") or desc.Name:lower():find("money")) then
@@ -419,29 +476,19 @@ function()
 end,
 function()
     for i, item in pairs(scriptsToCleanup) do
-        if item.type == "connection" then
-            item.obj:Disconnect()
-            scriptsToCleanup[i] = nil
-        end
+        if item.type == "connection" then item.obj:Disconnect(); scriptsToCleanup[i] = nil end
     end
     for _, v in pairs(workspace:GetDescendants()) do
-        if v:IsA("BasePart") and (v.Name:lower():find("coin") or v.Name:lower():find("money")) then
-            v.CanTouch = true
-        end
+        if v:IsA("BasePart") and (v.Name:lower():find("coin") or v.Name:lower():find("money")) then v.CanTouch = true end
     end
 end)
 
--- 2. GUARD
-createToggle("GUARD", 
-function() loadstring(game:HttpGet("https://tinyurl.com/BombGoldLoader"))() end, function() end)
+createToggle(scrollShield, "GUARD", function() loadstring(game:HttpGet("https://tinyurl.com/BombGoldLoader"))() end, function() end)
+createToggle(scrollShield, "GAZE", function() loadstring(game:HttpGet('https://raw.githubusercontent.com/Gazer-Ha/Reimagined/refs/heads/main/FE%20Animation%20editor'))() end, function() end)
 
--- 3. GAZE
-createToggle("GAZE", 
-function() loadstring(game:HttpGet('https://raw.githubusercontent.com/Gazer-Ha/Reimagined/refs/heads/main/FE%20Animation%20editor'))() end, function() end)
-
--- 4. NO ANIM GUN
+-- NO ANIM GUN
 local gunSystemConnection
-createToggle("NO ANIM GUN", 
+createToggle(scrollShield, "NO ANIM GUN", 
 function()
     local SoundService = game:GetService("SoundService")
     local actionSound = Instance.new("Sound")
@@ -456,9 +503,7 @@ function()
             animator.AnimationPlayed:Connect(function(track)
                 local tool = character:FindFirstChildOfClass("Tool")
                 local isGun = (tool and tool.Name == "Gun")
-                if (isGun or (tick() - lastUnequipped <= 5)) and track.Priority == Enum.AnimationPriority.Action then
-                    track:Stop()
-                end
+                if (isGun or (tick() - lastUnequipped <= 5)) and track.Priority == Enum.AnimationPriority.Action then track:Stop() end
             end)
         end
         character.ChildAdded:Connect(function(c) if c:IsA("Tool") and c.Name == "Gun" then actionSound:Play() end end)
@@ -474,9 +519,9 @@ function()
     end
 end)
 
--- 5. ROUND TIMER
+-- ROUND TIMER
 local timerGui
-createToggle("ROUND TIMER", 
+createToggle(scrollShield, "ROUND TIMER", 
 function()
     timerGui = Instance.new("ScreenGui", playerGui)
     timerGui.Name = "TimerGui"
@@ -495,9 +540,7 @@ function()
         while timerGui.Parent do
             local r = workspace:FindFirstChild("RoundTimerPart")
             local v = r and r:GetAttribute("Time")
-            if typeof(v) == "number" and v >= 0 then
-                o.Text = string.format("%dm %02ds", math.floor(v/60), v%60)
-                o.Visible = true
+            if typeof(v) == "number" and v >= 0 then o.Text = string.format("%dm %02ds", math.floor(v/60), v%60); o.Visible = true
             else o.Visible = false end
             task.wait(.1)
         end
@@ -505,9 +548,9 @@ function()
 end,
 function() if timerGui then timerGui:Destroy() end end)
 
--- 6. SISTEMA
+-- SISTEMA
 local sistemaGui, sistemaConn
-createToggle("SISTEMA", 
+createToggle(scrollShield, "SISTEMA", 
 function()
     local humanoid = player.Character and player.Character:FindFirstChild("Humanoid")
     if not humanoid then return end
@@ -546,17 +589,14 @@ end,
 function()
     if sistemaGui then sistemaGui:Destroy() end
     if sistemaConn then sistemaConn:Disconnect() end
-    if player.Character and player.Character:FindFirstChild("Humanoid") then
-        player.Character.Humanoid.WalkSpeed = 16
-    end
+    if player.Character and player.Character:FindFirstChild("Humanoid") then player.Character.Humanoid.WalkSpeed = 16 end
 end)
 
--- 7. OLD PANEL
-createToggle("OLD PANEL", function() loadstring(game:HttpGet("https://pastefy.app/gBQHjLNY/raw"))() end, function() end)
+createToggle(scrollShield, "OLD PANEL", function() loadstring(game:HttpGet("https://pastefy.app/gBQHjLNY/raw"))() end, function() end)
 
--- 8. RED SHIFTLOCK
+-- RED SHIFTLOCK
 local shiftlockRun, shiftlockDesc
-createToggle("RED SHIFTLOCK", 
+createToggle(scrollShield, "RED SHIFTLOCK", 
 function()
     local DefaultImages = {"rbxassetid://115549531310713","rbxassetid://134047116604554","rbxasset://textures/ui/mouseLock_on.png","rbxasset://textures/ui/mouseLock_off.png","rbxgameasset://Images/mouseLock_on","rbxgameasset://Images/mouseLock_off"}
     local currentCursorId = "rbxassetid://93953005352303"
@@ -569,10 +609,7 @@ function()
         end
         return false
     end
-    local function scan()
-        objects = {}
-        for _, v in ipairs(game:GetDescendants()) do if isCandidate(v) then table.insert(objects, v) end end
-    end
+    local function scan() objects = {} for _, v in ipairs(game:GetDescendants()) do if isCandidate(v) then table.insert(objects, v) end end end
     local function apply()
         for _, v in ipairs(objects) do
             if v and v.Parent then
@@ -582,19 +619,16 @@ function()
     end
     shiftlockRun = RunService.RenderStepped:Connect(function()
         local locked = (UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter)
-        if locked ~= active then
-            active = locked
-            if active then scan(); apply() end
-        end
+        if locked ~= active then active = locked; if active then scan(); apply() end end
     end)
     shiftlockDesc = game.DescendantAdded:Connect(function(v) task.wait(0.5) if isCandidate(v) then table.insert(objects, v); apply() end end)
     scan(); apply()
 end,
 function() if shiftlockRun then shiftlockRun:Disconnect() end; if shiftlockDesc then shiftlockDesc:Disconnect() end end)
 
--- 9. SHIFTLOCK 2023
+-- SHIFTLOCK 2023
 local shift2023Conns = {}
-createToggle("SHIFTLOCK 2023",
+createToggle(scrollShield, "SHIFTLOCK 2023",
 function()
     shift2023Conns = {}
     local function apply(hum) if hum:IsA("Humanoid") then hum.AutomaticScalingEnabled = false end end
@@ -609,15 +643,12 @@ end,
 function()
     for _, c in ipairs(shift2023Conns) do pcall(function() c:Disconnect() end) end
     shift2023Conns = {}
-    if player.Character then
-        local h = player.Character:FindFirstChildOfClass("Humanoid")
-        if h then h.AutomaticScalingEnabled = true end
-    end
+    if player.Character then local h = player.Character:FindFirstChildOfClass("Humanoid"); if h then h.AutomaticScalingEnabled = true end end
 end)
 
--- 10. VOICE HEAD
+-- VOICE HEAD
 local voice2023Conns = {}
-createToggle("VOICE HEAD",
+createToggle(scrollShield, "VOICE HEAD",
 function()
     voice2023Conns = {}
     local URI = "rbxthumb://type=Asset&id=97664450574335&w=420&h=420"
@@ -625,47 +656,18 @@ function()
         if not states["VOICE HEAD"] then return end
         local head = char:WaitForChild("Head", 5)
         if not head then return end
-        local old = head:FindFirstChild("CustomVoiceBubble")
-        if old then old:Destroy() end
-        local bb = Instance.new("BillboardGui", head)
-        bb.Name = "CustomVoiceBubble"
-        bb.Size = UDim2.new(0,30,0,30)
-        bb.StudsOffset = Vector3.new(0,2.2,0)
-        bb.AlwaysOnTop = true
-        local btn = Instance.new("TextButton", bb)
-        btn.Size = UDim2.new(1,0,1,0)
-        btn.BackgroundColor3 = Color3.fromRGB(240,240,240)
-        btn.Text = ""
-        local c = Instance.new("UICorner", btn)
-        c.CornerRadius = UDim.new(0,8)
-        local tail = Instance.new("Frame", btn)
-        tail.Size = UDim2.new(0,12,0,8)
-        tail.Position = UDim2.new(0.5,-6,1,-1)
-        tail.BackgroundTransparency = 1
-        tail.ClipsDescendants = true
-        local sq = Instance.new("Frame", tail)
-        sq.Size = UDim2.new(0,8,0,8)
-        sq.Position = UDim2.new(0.5,-4,0,-4)
-        sq.Rotation = 45
-        sq.BackgroundColor3 = Color3.fromRGB(240,240,240)
-        local mic = Instance.new("ImageLabel", btn)
-        mic.Size = UDim2.new(0,18,0,18)
-        mic.Position = UDim2.new(0.5,0,0.5,0)
-        mic.AnchorPoint = Vector2.new(0.5,0.5)
-        mic.BackgroundTransparency = 1
-        mic.Image = URI
-        local slash = Instance.new("Frame", btn)
-        slash.Size = UDim2.new(0,18,0,2.5)
-        slash.Position = UDim2.new(0.5,0,0.5,0)
-        slash.AnchorPoint = Vector2.new(0.5,0.5)
-        slash.Rotation = -45
-        slash.BackgroundColor3 = Color3.fromRGB(215,65,65)
-        local lc = Instance.new("UICorner", slash)
-        lc.CornerRadius = UDim.new(1,0)
+        local old = head:FindFirstChild("CustomVoiceBubble"); if old then old:Destroy() end
+        local bb = Instance.new("BillboardGui", head); bb.Name = "CustomVoiceBubble"; bb.Size = UDim2.new(0,30,0,30); bb.StudsOffset = Vector3.new(0,2.2,0); bb.AlwaysOnTop = true
+        local btn = Instance.new("TextButton", bb); btn.Size = UDim2.new(1,0,1,0); btn.BackgroundColor3 = Color3.fromRGB(240,240,240); btn.Text = ""
+        local c = Instance.new("UICorner", btn); c.CornerRadius = UDim.new(0,8)
+        local tail = Instance.new("Frame", btn); tail.Size = UDim2.new(0,12,0,8); tail.Position = UDim2.new(0.5,-6,1,-1); tail.BackgroundTransparency = 1; tail.ClipsDescendants = true
+        local sq = Instance.new("Frame", tail); sq.Size = UDim2.new(0,8,0,8); sq.Position = UDim2.new(0.5,-4,0,-4); sq.Rotation = 45; sq.BackgroundColor3 = Color3.fromRGB(240,240,240)
+        local mic = Instance.new("ImageLabel", btn); mic.Size = UDim2.new(0,18,0,18); mic.Position = UDim2.new(0.5,0,0.5,0); mic.AnchorPoint = Vector2.new(0.5,0.5); mic.BackgroundTransparency = 1; mic.Image = URI
+        local slash = Instance.new("Frame", btn); slash.Size = UDim2.new(0,18,0,2.5); slash.Position = UDim2.new(0.5,0,0.5,0); slash.AnchorPoint = Vector2.new(0.5,0.5); slash.Rotation = -45; slash.BackgroundColor3 = Color3.fromRGB(215,65,65)
+        local lc = Instance.new("UICorner", slash); lc.CornerRadius = UDim.new(1,0)
         local muted = true
         local function toggle() muted = not muted; slash.Visible = muted; mic.ImageColor3 = muted and Color3.new(1,1,1) or Color3.fromRGB(45,180,105) end
-        table.insert(voice2023Conns, btn.MouseButton1Click:Connect(toggle))
-        table.insert(voice2023Conns, btn.TouchTap:Connect(toggle))
+        table.insert(voice2023Conns, btn.MouseButton1Click:Connect(toggle)); table.insert(voice2023Conns, btn.TouchTap:Connect(toggle))
     end
     if player.Character then task.spawn(create, player.Character) end
     table.insert(voice2023Conns, player.CharacterAdded:Connect(create))
@@ -676,14 +678,13 @@ function()
     if player.Character then local h = player.Character:FindFirstChild("Head"); if h then local b = h:FindFirstChild("CustomVoiceBubble"); if b then b:Destroy() end end end
 end)
 
--- 11. SHIFTLOCK 2024
+-- SHIFTLOCK 2024
 local shift2024Conns = {}
 local hum2024, locked2024 = nil, false
-createToggle("SHIFTLOCK 2024",
+createToggle(scrollShield, "SHIFTLOCK 2024",
 function()
     shift2024Conns = {}
-    local shiftOff = Vector3.new(1.2, 0.8, 0)
-    local normalOff = Vector3.new(0, 0, 0)
+    local shiftOff = Vector3.new(1.2, 0.8, 0); local normalOff = Vector3.new(0, 0, 0)
     local function onAdded(char)
         hum2024 = char:WaitForChild("Humanoid", 10)
         if hum2024 then hum2024.CameraOffset = normalOff; locked2024 = false end
@@ -706,8 +707,7 @@ function()
     hum2024, locked2024 = nil, false
 end)
 
--- 12. ANTI INVALID
-createToggle("ANTI INVALID",
+createToggle(scrollShield, "ANTI INVALID",
 function()
     local ok, err = pcall(function()
         local src = game:HttpGet("https://raw.githubusercontent.com/oipdrin971-source/mm2-script/main/anti_coins_mm2.lua")
@@ -718,47 +718,23 @@ function()
     if not ok then warn("[N4T HUB] ANTI INVALID:", err) end
 end, function() end)
 
--- 13. ANTI FLING
-createToggle("ANTI FLING",
-function()
-    pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/protezzx/Player-joined-left/refs/heads/main/Antifling%20script", true))() end)
-end, function() end)
+createToggle(scrollShield, "ANTI FLING", function() pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/protezzx/Player-joined-left/refs/heads/main/Antifling%20script", true))() end) end, function() end)
 
--- 14. FLYING REIDEER (НОВАЯ ФУНКЦИЯ)
+-- FLYING REIDEER
 local flyingReindeerTool = nil
-local flyingReindeerActive = false
 local flyingReindeerCleanup = nil
-
-createToggle("FLYING REIDEER",
+createToggle(scrollShield, "FLYING REIDEER",
 function()
     local InsertService = game:GetService("InsertService")
     local Debris = game:GetService("Debris")
     local ENTRY = { id = 330296266, name = "Flying Reideer", fx = "fly", val = 50, trail = "brown" }
     local SMOKE_TEX = "rbxasset://textures/particles/smoke_main.dds"
 
-    local function getHum()
-        local c = player.Character
-        return c and c:FindFirstChildOfClass("Humanoid")
-    end
+    local function getHum() local c = player.Character; return c and c:FindFirstChildOfClass("Humanoid") end
+    local function stripScripts(tool) for _, d in ipairs(tool:GetDescendants()) do if d:IsA("Script") or d:IsA("LocalScript") then pcall(function() d:Destroy() end) end end end
+    local function findMotor(char, name) for _, d in ipairs(char:GetDescendants()) do if d:IsA("Motor6D") and d.Name == name then return d end end end
 
-    local function stripScripts(tool)
-        for _, d in ipairs(tool:GetDescendants()) do
-            if d:IsA("Script") or d:IsA("LocalScript") then
-                pcall(function() d:Destroy() end)
-            end
-        end
-    end
-
-    local function findMotor(char, name)
-        for _, d in ipairs(char:GetDescendants()) do
-            if d:IsA("Motor6D") and d.Name == name then return d end
-        end
-    end
-
-    local TRAIL_STYLES = {
-        brown = { color = ColorSequence.new(Color3.fromRGB(110, 70, 35)), glow = 0 }
-    }
-
+    local TRAIL_STYLES = { brown = { color = ColorSequence.new(Color3.fromRGB(110, 70, 35)), glow = 0 } }
     local function createTrail(hrp, style, bucket)
         local a0 = Instance.new("Attachment"); a0.Position = Vector3.new(-1.3, -2, 1.6); a0.Parent = hrp
         local a1 = Instance.new("Attachment"); a1.Position = Vector3.new(1.3, -2, 1.6); a1.Parent = hrp
@@ -769,11 +745,7 @@ function()
     end
 
     local function setupFly(tool, speed, trailName)
-        local flying = false
-        local conn, bv, bg, weld
-        local extras = {}
-        local savedC0 = {}
-
+        local flying = false; local conn, bv, bg, weld; local extras = {}; local savedC0 = {}
         local function setArms(char, hum, on)
             local r15 = hum.RigType == Enum.HumanoidRigType.R15
             local joints = {{r15 and "RightShoulder" or "Right Shoulder", 1}, {r15 and "LeftShoulder" or "Left Shoulder", -1}}
@@ -781,18 +753,11 @@ function()
             for _, j in ipairs(joints) do
                 local m = findMotor(char, j[1])
                 if m then
-                    if on then
-                        if not savedC0[m] then savedC0[m] = m.C0 end
-                        if r15 then m.C0 = savedC0[m] * CFrame.Angles(ang, 0, 0)
-                        else m.C0 = savedC0[m] * CFrame.Angles(0, 0, ang * j[2]) end
-                    elseif savedC0[m] then
-                        m.C0 = savedC0[m]
-                        savedC0[m] = nil
-                    end
+                    if on then if not savedC0[m] then savedC0[m] = m.C0 end; if r15 then m.C0 = savedC0[m] * CFrame.Angles(ang, 0, 0) else m.C0 = savedC0[m] * CFrame.Angles(0, 0, ang * j[2]) end
+                    elseif savedC0[m] then m.C0 = savedC0[m]; savedC0[m] = nil end
                 end
             end
         end
-
         local function stop(restoreHand)
             if not flying then return end
             flying = false
@@ -800,127 +765,309 @@ function()
             if bv then bv:Destroy(); bv = nil end
             if bg then bg:Destroy(); bg = nil end
             if weld then weld:Destroy(); weld = nil end
-            for i = #extras, 1, -1 do
-                local o = extras[i]
-                if o:IsA("ParticleEmitter") or o:IsA("Trail") then o.Enabled = false end
-                Debris:AddItem(o, 2)
-                extras[i] = nil
-            end
-            local char = player.Character
-            local hum = getHum()
-            if hum then
-                hum.Sit = false
-                if char then setArms(char, hum, false) end
-            end
-            if restoreHand and hum and char and tool.Parent == char then
-                task.spawn(function()
-                    hum:UnequipTools()
-                    task.wait(0.1)
-                    if tool.Parent then hum:EquipTool(tool) end
-                end)
-            end
+            for i = #extras, 1, -1 do local o = extras[i]; if o:IsA("ParticleEmitter") or o:IsA("Trail") then o.Enabled = false end; Debris:AddItem(o, 2); extras[i] = nil end
+            local char = player.Character; local hum = getHum()
+            if hum then hum.Sit = false; if char then setArms(char, hum, false) end end
+            if restoreHand and hum and char and tool.Parent == char then task.spawn(function() hum:UnequipTools(); task.wait(0.1); if tool.Parent then hum:EquipTool(tool) end end) end
         end
-
         local function start()
             if flying then return end
-            local char = player.Character
-            local hrp = char and char:FindFirstChild("HumanoidRootPart")
-            local hum = getHum()
+            local char = player.Character; local hrp = char and char:FindFirstChild("HumanoidRootPart"); local hum = getHum()
             if not hrp or not hum then return end
             flying = true
             local handle = tool:FindFirstChild("Handle") or tool:FindFirstChildWhichIsA("BasePart")
             if handle then
-                local grip = char:FindFirstChild("RightGrip", true)
-                if grip then grip:Destroy() end
+                local grip = char:FindFirstChild("RightGrip", true); if grip then grip:Destroy() end
                 handle.CanCollide = false
-                weld = Instance.new("Weld")
-                weld.Part0 = hrp
-                weld.Part1 = handle
-                weld.C0 = CFrame.new(0, -2.2, 0)
-                weld.Parent = handle
+                weld = Instance.new("Weld"); weld.Part0 = hrp; weld.Part1 = handle; weld.C0 = CFrame.new(0, -2.2, 0); weld.Parent = handle
             end
             setArms(char, hum, true)
-            bv = Instance.new("BodyVelocity")
-            bv.MaxForce = Vector3.new(1e5, 1e5, 1e5)
-            bv.Velocity = Vector3.zero
-            bv.Parent = hrp
-            bg = Instance.new("BodyGyro")
-            bg.MaxTorque = Vector3.new(1e5, 1e5, 1e5)
-            bg.P = 1e4
-            bg.CFrame = hrp.CFrame
-            bg.Parent = hrp
-            local style = trailName and TRAIL_STYLES[trailName]
-            if style then createTrail(hrp, style, extras) end
+            bv = Instance.new("BodyVelocity"); bv.MaxForce = Vector3.new(1e5, 1e5, 1e5); bv.Velocity = Vector3.zero; bv.Parent = hrp
+            bg = Instance.new("BodyGyro"); bg.MaxTorque = Vector3.new(1e5, 1e5, 1e5); bg.P = 1e4; bg.CFrame = hrp.CFrame; bg.Parent = hrp
+            local style = trailName and TRAIL_STYLES[trailName]; if style then createTrail(hrp, style, extras) end
             conn = RunService.RenderStepped:Connect(function()
-                local cam = workspace.CurrentCamera
-                if not cam or not hrp.Parent then return end
+                local cam = workspace.CurrentCamera; if not cam or not hrp.Parent then return end
                 hum.Sit = true
-                local look = cam.CFrame.LookVector
-                local right = cam.CFrame.RightVector
-                local move = hum.MoveDirection
-                local flatLook = Vector3.new(look.X, 0, look.Z)
-                local flatRight = Vector3.new(right.X, 0, right.Z)
-                local fwd, side = 0, 0
-                if move.Magnitude > 0 and flatLook.Magnitude > 0 and flatRight.Magnitude > 0 then
-                    fwd = move:Dot(flatLook.Unit)
-                    side = move:Dot(flatRight.Unit)
-                end
+                local look = cam.CFrame.LookVector; local right = cam.CFrame.RightVector; local move = hum.MoveDirection
+                local flatLook = Vector3.new(look.X, 0, look.Z); local flatRight = Vector3.new(right.X, 0, right.Z); local fwd, side = 0, 0
+                if move.Magnitude > 0 and flatLook.Magnitude > 0 and flatRight.Magnitude > 0 then fwd = move:Dot(flatLook.Unit); side = move:Dot(flatRight.Unit) end
                 bv.Velocity = (look * fwd + right * side) * speed
-                if flatLook.Magnitude > 0 then
-                    bg.CFrame = CFrame.lookAt(hrp.Position, hrp.Position + flatLook)
-                end
+                if flatLook.Magnitude > 0 then bg.CFrame = CFrame.lookAt(hrp.Position, hrp.Position + flatLook) end
             end)
         end
-
-        tool.Activated:Connect(function()
-            if flying then stop(true) else start() end
-        end)
+        tool.Activated:Connect(function() if flying then stop(true) else start() end end)
         tool.Unequipped:Connect(function() stop(false) end)
         tool.Destroying:Connect(function() stop(false) end)
-        
-        flyingReindeerCleanup = function()
-            stop(false)
-        end
+        flyingReindeerCleanup = function() stop(false) end
     end
 
     local ok = pcall(function()
         local model = InsertService:LoadAsset(ENTRY.id)
         local tool = model:FindFirstChildWhichIsA("Tool", true)
         if not tool then error("Tool не найден") end
-        tool.Name = ENTRY.name
-        stripScripts(tool)
-        setupFly(tool, ENTRY.val, ENTRY.trail)
-        tool.Parent = player:WaitForChild("Backpack")
-        flyingReindeerTool = tool
-        model:Destroy()
+        tool.Name = ENTRY.name; stripScripts(tool); setupFly(tool, ENTRY.val, ENTRY.trail); tool.Parent = player:WaitForChild("Backpack"); flyingReindeerTool = tool; model:Destroy()
     end)
     if not ok then
         pcall(function()
-            local objs = game:GetObjects("rbxassetid://" .. ENTRY.id)
-            local tool
-            for _, o in ipairs(objs) do
-                tool = o:IsA("Tool") and o or o:FindFirstChildWhichIsA("Tool", true)
-                if tool then break end
-            end
+            local objs = game:GetObjects("rbxassetid://" .. ENTRY.id); local tool
+            for _, o in ipairs(objs) do tool = o:IsA("Tool") and o or o:FindFirstChildWhichIsA("Tool", true); if tool then break end end
             if not tool then error("Tool не найден") end
-            tool.Name = ENTRY.name
-            stripScripts(tool)
-            setupFly(tool, ENTRY.val, ENTRY.trail)
-            tool.Parent = player:WaitForChild("Backpack")
-            flyingReindeerTool = tool
+            tool.Name = ENTRY.name; stripScripts(tool); setupFly(tool, ENTRY.val, ENTRY.trail); tool.Parent = player:WaitForChild("Backpack"); flyingReindeerTool = tool
         end)
     end
-    flyingReindeerActive = true
-    print("✅ FLYING REIDEER ON")
 end,
 function()
     if flyingReindeerCleanup then flyingReindeerCleanup() end
-    if flyingReindeerTool then
-        pcall(function() flyingReindeerTool:Destroy() end)
-        flyingReindeerTool = nil
+    if flyingReindeerTool then pcall(function() flyingReindeerTool:Destroy() end); flyingReindeerTool = nil end
+end)
+
+-- ============ ФУНКЦИИ СТРАНИЦЫ ДЖОЙСТИКА (СПИД) ============
+
+-- SPEED RAW
+local speedRawConnections = {}
+local activeGhostRaw, activeWeldRaw
+local currentOffsetRaw = CFrame.new(0, 0, 0)
+createToggle(scrollJoystick, "SPEED RAW",
+function()
+    local function deployGhostGlitchRaw()
+        if not states["SPEED RAW"] then return end
+        local char = player.Character; if not char then return end
+        local cachedRoot = char:FindFirstChild("HumanoidRootPart")
+        local cachedTorso = char:FindFirstChild("Torso") or char:FindFirstChild("UpperTorso")
+        if not cachedTorso or not cachedRoot then return end
+        local rawCF = cachedRoot.CFrame:ToObjectSpace(cachedTorso.CFrame)
+        currentOffsetRaw = CFrame.new(rawCF.Position * 1.9) * rawCF.Rotation
+        local oldGhost = char:FindFirstChild("Skibidi_Ghost_Active"); if oldGhost then oldGhost:Destroy() end
+        local newGhost = Instance.new("Part"); newGhost.Name = "Skibidi_Ghost_Active"; newGhost.Size = Vector3.new(1, 1, 1)
+        local targetMass = 13; local volume = newGhost.Size.X * newGhost.Size.Y * newGhost.Size.Z; local requiredDensity = targetMass / volume
+        newGhost.CustomPhysicalProperties = PhysicalProperties.new(requiredDensity, 0.7, 0.3, 1, 1)
+        newGhost.CFrame = cachedTorso.CFrame; newGhost.Transparency = 1; newGhost.CanCollide = false; newGhost.Parent = char
+        activeWeldRaw = Instance.new("Weld"); activeWeldRaw.Part0 = cachedTorso; activeWeldRaw.Part1 = newGhost; activeWeldRaw.C0 = currentOffsetRaw; activeWeldRaw.Parent = newGhost
+        activeGhostRaw = newGhost
     end
-    flyingReindeerActive = false
-    print("❌ FLYING REIDEER OFF")
+
+    local function setupListeners(char)
+        if not char then return end
+        local humanoid = char:FindFirstChild("Humanoid")
+        if humanoid then table.insert(speedRawConnections, humanoid.Died:Connect(function() activeGhostRaw = nil; activeWeldRaw = nil end)) end
+        task.defer(deployGhostGlitchRaw)
+        table.insert(speedRawConnections, char.ChildAdded:Connect(function(child)
+            if not states["SPEED RAW"] then return end
+            if child:IsA("Tool") or string.find(string.lower(child.Name), "radio") then
+                for _, part in ipairs(child:GetDescendants()) do if part:IsA("BasePart") then part.Massless = true end end
+                deployGhostGlitchRaw()
+            end
+        end))
+        table.insert(speedRawConnections, char.ChildRemoved:Connect(function(child)
+            if not states["SPEED RAW"] then return end
+            if child:IsA("Tool") or string.find(string.lower(child.Name), "radio") then deployGhostGlitchRaw() end
+        end))
+    end
+
+    if player.Character then setupListeners(player.Character) end
+    table.insert(speedRawConnections, player.CharacterAdded:Connect(setupListeners))
+    table.insert(speedRawConnections, RunService.Heartbeat:Connect(function()
+        if not states["SPEED RAW"] then return end
+        if activeWeldRaw then activeWeldRaw.C0 = currentOffsetRaw
+        elseif player.Character and (not activeGhostRaw or activeGhostRaw.Parent ~= player.Character) then deployGhostGlitchRaw() end
+    end))
+end,
+function()
+    for _, conn in ipairs(speedRawConnections) do pcall(function() conn:Disconnect() end) end
+    speedRawConnections = {}
+    if activeGhostRaw then pcall(function() activeGhostRaw:Destroy() end) end
+    activeGhostRaw = nil; activeWeldRaw = nil
+end)
+
+-- SPEED CWLLES
+local speedCwllesConnections = {}
+createToggle(scrollJoystick, "SPEED CWLLES",
+function()
+    local function aplicarCwlles(character)
+        if not character or not states["SPEED CWLLES"] then return end
+        local humanoid = character:WaitForChild("Humanoid", 10); local rootPart = character:WaitForChild("HumanoidRootPart", 10)
+        if not humanoid or not rootPart then return end
+        if character:FindFirstChild("GlitchPart") then character.GlitchPart:Destroy() end
+        local glitchPart = Instance.new("Part"); glitchPart.Name = "GlitchPart"; glitchPart.Size = Vector3.new(2, 2, 2); glitchPart.Transparency = 1; glitchPart.CanCollide = false; glitchPart.CanTouch = false; glitchPart.CanQuery = false; glitchPart.Anchored = false; glitchPart.Massless = false; glitchPart.Parent = character
+        local weld = Instance.new("Weld"); weld.Part0 = rootPart; weld.Part1 = glitchPart; weld.C0 = CFrame.new(0, 0, 0); weld.Parent = glitchPart
+        local escalando = false
+        local function setOffset(z) weld.C0 = CFrame.new(0, 0, z) end
+        local function deslocarMassa() setOffset(10.5) end
+        local function resetarMassa() setOffset(0) end
+        table.insert(speedCwllesConnections, humanoid.StateChanged:Connect(function(_, newState) escalando = (newState == Enum.HumanoidStateType.Climbing) end))
+        table.insert(speedCwllesConnections, character.ChildAdded:Connect(function(obj) if obj:IsA("Tool") then if escalando then deslocarMassa() else resetarMassa() end end end))
+        table.insert(speedCwllesConnections, character.ChildRemoved:Connect(function(obj) if obj:IsA("Tool") and not escalando then resetarMassa() end end))
+        local backpack = player:WaitForChild("Backpack", 5)
+        if backpack then
+            table.insert(speedCwllesConnections, backpack.ChildAdded:Connect(function(obj) if obj:IsA("Tool") and not escalando then resetarMassa() end end))
+            table.insert(speedCwllesConnections, backpack.ChildRemoved:Connect(function(obj) if obj:IsA("Tool") and not escalando then resetarMassa() end end))
+        end
+    end
+    if player.Character then aplicarCwlles(player.Character) end
+    table.insert(speedCwllesConnections, player.CharacterAdded:Connect(aplicarCwlles))
+end,
+function()
+    for _, conn in ipairs(speedCwllesConnections) do pcall(function() conn:Disconnect() end) end
+    speedCwllesConnections = {}
+    if player.Character and player.Character:FindFirstChild("GlitchPart") then pcall(function() player.Character.GlitchPart:Destroy() end) end
+end)
+
+-- SPEED
+local activeGhost; local activeWeld; local currentOffset = CFrame.new(); local speedConnections = {}
+createToggle(scrollJoystick, "SPEED",
+function()
+    local function isGlitchTarget(child) if child:IsA("Tool") then return true end; return string.find(string.lower(child.Name), "radio") ~= nil end
+    local function deployGhost()
+        if not states["SPEED"] then return end
+        local character = player.Character; if not character then return end
+        local root = character:FindFirstChild("HumanoidRootPart"); local torso = character:FindFirstChild("Torso") or character:FindFirstChild("UpperTorso")
+        if not root or not torso then return end
+        local rawCF = root.CFrame:ToObjectSpace(torso.CFrame); currentOffset = CFrame.new(rawCF.Position * 1.9) * rawCF.Rotation
+        if activeGhost then activeGhost:Destroy() end
+        local ghost = Instance.new("Part"); ghost.Name = "Skibidi_Ghost_Active"; ghost.Size = Vector3.new(1, 1, 1); ghost.Transparency = 1; ghost.CanCollide = false; ghost.CustomPhysicalProperties = PhysicalProperties.new(20, 0.7, 0.3, 1, 1); ghost.CFrame = torso.CFrame; ghost.Parent = character
+        local weld = Instance.new("Weld"); weld.Part0 = torso; weld.Part1 = ghost; weld.C0 = currentOffset; weld.Parent = ghost
+        activeGhost = ghost; activeWeld = weld
+    end
+    local function setupCharacter(character)
+        task.defer(function() if states["SPEED"] then deployGhost() end end)
+        table.insert(speedConnections, character.ChildAdded:Connect(function(child)
+            if not states["SPEED"] then return end
+            if isGlitchTarget(child) then for _, part in ipairs(child:GetDescendants()) do if part:IsA("BasePart") then part.Massless = true end end; deployGhost() end
+        end))
+        table.insert(speedConnections, character.ChildRemoved:Connect(function(child) if states["SPEED"] and isGlitchTarget(child) then deployGhost() end end))
+    end
+    if player.Character then setupCharacter(player.Character) end
+    table.insert(speedConnections, player.CharacterAdded:Connect(setupCharacter))
+    table.insert(speedConnections, RunService.Heartbeat:Connect(function()
+        if not states["SPEED"] then return end
+        if activeWeld then activeWeld.C0 = currentOffset elseif player.Character then deployGhost() end
+    end))
+end,
+function()
+    for _, connection in ipairs(speedConnections) do pcall(function() connection:Disconnect() end) end
+    speedConnections = {}; if activeGhost then pcall(function() activeGhost:Destroy() end) end
+    activeGhost = nil; activeWeld = nil; currentOffset = CFrame.new()
+end)
+
+-- SPEED 1.2
+createToggle(scrollJoystick, "SPEED 1.2", function() game:HttpGet("https://raw.githubusercontent.com/princejerrondulatre-beep/Speed-Glitch/refs/heads/main/Speed%20Glitch%201.2") end, function() end)
+
+-- OLD SPEED
+local oldSpeedConnections = {}
+local oldSpeedGhost = nil
+local oldSpeedWeld = nil
+local oldSpeedOffset = CFrame.new()
+local oldSpeedMassless = setmetatable({}, {__mode = "k"})
+createToggle(scrollJoystick, "OLD SPEED",
+function()
+    local GHOST_NAME = "N4T_SpeedOld_Ghost"
+    local function isGlitchTarget(child) if child:IsA("Tool") then return true end; return string.find(string.lower(child.Name), "radio", 1, true) ~= nil end
+    local function makeToolPartsMassless(child) for _, part in ipairs(child:GetDescendants()) do if part:IsA("BasePart") then if oldSpeedMassless[part] == nil then oldSpeedMassless[part] = part.Massless end; part.Massless = true end end end
+    local function destroyGhost() if oldSpeedGhost then pcall(function() oldSpeedGhost:Destroy() end) end; oldSpeedGhost = nil; oldSpeedWeld = nil end
+    local function deployGhostGlitch()
+        if not states["OLD SPEED"] then return end
+        local char = player.Character; if not char then return end
+        local root = char:FindFirstChild("HumanoidRootPart"); local torso = char:FindFirstChild("Torso") or char:FindFirstChild("UpperTorso")
+        if not torso or not root then return end
+        local rawCF = root.CFrame:ToObjectSpace(torso.CFrame); oldSpeedOffset = CFrame.new(rawCF.Position * 1.9) * rawCF.Rotation
+        local oldGhost = char:FindFirstChild(GHOST_NAME); if oldGhost then oldGhost:Destroy() end
+        destroyGhost()
+        local newGhost = Instance.new("Part"); newGhost.Name = GHOST_NAME; newGhost.Size = Vector3.new(1, 1, 1)
+        local targetMass = 20; local volume = newGhost.Size.X * newGhost.Size.Y * newGhost.Size.Z; local requiredDensity = targetMass / volume
+        newGhost.CustomPhysicalProperties = PhysicalProperties.new(requiredDensity, 0.7, 0.3, 1, 1); newGhost.CFrame = torso.CFrame; newGhost.Transparency = 1; newGhost.CanCollide = false; newGhost.CanTouch = false; newGhost.CanQuery = false; newGhost.Parent = char
+        local weld = Instance.new("Weld"); weld.Part0 = torso; weld.Part1 = newGhost; weld.C0 = oldSpeedOffset; weld.Parent = newGhost
+        oldSpeedGhost = newGhost; oldSpeedWeld = weld
+    end
+    local function setupCharacter(char)
+        if not states["OLD SPEED"] or not char then return end
+        local humanoid = char:FindFirstChildOfClass("Humanoid") or char:WaitForChild("Humanoid", 5)
+        if humanoid then table.insert(oldSpeedConnections, humanoid.Died:Connect(function() oldSpeedGhost = nil; oldSpeedWeld = nil end)) end
+        task.defer(deployGhostGlitch)
+        table.insert(oldSpeedConnections, char.ChildAdded:Connect(function(child) if not states["OLD SPEED"] then return end; if isGlitchTarget(child) then makeToolPartsMassless(child); deployGhostGlitch() end end))
+        table.insert(oldSpeedConnections, char.ChildRemoved:Connect(function(child) if states["OLD SPEED"] and isGlitchTarget(child) then deployGhostGlitch() end end))
+    end
+    if player.Character then setupCharacter(player.Character) end
+    table.insert(oldSpeedConnections, player.CharacterAdded:Connect(function(char) task.wait(0.15); setupCharacter(char) end))
+    table.insert(oldSpeedConnections, RunService.Heartbeat:Connect(function()
+        if not states["OLD SPEED"] then return end
+        if oldSpeedWeld and oldSpeedWeld.Parent then oldSpeedWeld.C0 = oldSpeedOffset elseif player.Character then deployGhostGlitch() end
+    end))
+end,
+function()
+    for _, conn in ipairs(oldSpeedConnections) do pcall(function() conn:Disconnect() end) end
+    oldSpeedConnections = {}
+    if oldSpeedGhost then pcall(function() oldSpeedGhost:Destroy() end) end
+    if player.Character then local old = player.Character:FindFirstChild("N4T_SpeedOld_Ghost"); if old then pcall(function() old:Destroy() end) end end
+    for part, oldMassless in pairs(oldSpeedMassless) do if part and part.Parent then pcall(function() part.Massless = oldMassless end) end end
+    oldSpeedMassless = setmetatable({}, {__mode = "k"}); oldSpeedOffset = CFrame.new()
+end)
+
+-- OLD SPEED NICKY
+local nickyConnections = {}
+createToggle(scrollJoystick, "OLD SPEED NICKY",
+function()
+    local PART_NAME = "N4T_Nicky_GlitchPart"
+    local function removePart(character) if not character then return end; local part = character:FindFirstChild(PART_NAME); if part then pcall(function() part:Destroy() end) end end
+    local function aplicarSistema(character)
+        if not states["OLD SPEED NICKY"] then return end
+        local humanoid = character:WaitForChild("Humanoid", 5); local rootPart = character:WaitForChild("HumanoidRootPart", 5)
+        if not humanoid or not rootPart then return end
+        removePart(character)
+        local glitchPart = Instance.new("Part"); glitchPart.Name = PART_NAME; glitchPart.Size = Vector3.new(2, 2, 2); glitchPart.Transparency = 1; glitchPart.CanCollide = false; glitchPart.CanTouch = false; glitchPart.CanQuery = false; glitchPart.Anchored = false; glitchPart.Massless = false; glitchPart.Parent = character
+        local weld = Instance.new("Weld"); weld.Part0 = rootPart; weld.Part1 = glitchPart; weld.C0 = CFrame.new(0, 0, 0); weld.Parent = glitchPart
+        local escalando = false
+        local function setOffset(z) if weld and weld.Parent then weld.C0 = CFrame.new(0, 0, z) end end
+        table.insert(nickyConnections, humanoid.StateChanged:Connect(function(_, newState) escalando = newState == Enum.HumanoidStateType.Climbing end))
+        table.insert(nickyConnections, character.ChildAdded:Connect(function(obj) if not states["OLD SPEED NICKY"] then return end; if obj:IsA("Tool") then if escalando then setOffset(10.5) else setOffset(0) end end end))
+        table.insert(nickyConnections, character.ChildRemoved:Connect(function(obj) if obj:IsA("Tool") and not escalando then setOffset(0) end end))
+    end
+    if player.Character then aplicarSistema(player.Character) end
+    table.insert(nickyConnections, player.CharacterAdded:Connect(function(character) task.wait(0.15); aplicarSistema(character) end))
+end,
+function()
+    for _, c in ipairs(nickyConnections) do pcall(function() c:Disconnect() end) end
+    nickyConnections = {}
+    if player.Character then local p = player.Character:FindFirstChild("N4T_Nicky_GlitchPart"); if p then pcall(function() p:Destroy() end) end end
+end)
+
+-- ANIM SPEED
+local animSpeedConnections = {}
+createToggle(scrollJoystick, "ANIM SPEED",
+function()
+    local PART_NAME = "N4T_Emote_GlitchPart"
+    local function removePart(character) if not character then return end; local part = character:FindFirstChild(PART_NAME); if part then pcall(function() part:Destroy() end) end end
+    local function aplicarSistema(character)
+        if not states["ANIM SPEED"] then return end
+        local humanoid = character:WaitForChild("Humanoid", 5); local rootPart = character:WaitForChild("HumanoidRootPart", 5)
+        if not humanoid or not rootPart then return end
+        removePart(character)
+        local glitchPart = Instance.new("Part"); glitchPart.Name = PART_NAME; glitchPart.Size = Vector3.new(2, 2, 2); glitchPart.Transparency = 1; glitchPart.CanCollide = false; glitchPart.CanTouch = false; glitchPart.CanQuery = false; glitchPart.Parent = character
+        local weld = Instance.new("Weld"); weld.Part0 = rootPart; weld.Part1 = glitchPart; weld.C0 = CFrame.new(0, 0, 0); weld.Parent = glitchPart
+        local emoteAtivo = false
+        local function setOffset(z) if weld and weld.Parent then weld.C0 = CFrame.new(0, 0, z) end end
+        table.insert(animSpeedConnections, humanoid.AnimationPlayed:Connect(function(track)
+            if not states["ANIM SPEED"] then return end
+            local animName = string.lower(track.Name or "")
+            local ignorar = {"idle", "walk", "run", "jump", "fall", "swim", "climb", "tool", "equip", "gun", "hold", "draw"}
+            for _, palavra in ipairs(ignorar) do if animName:find(palavra, 1, true) then return end end
+            emoteAtivo = true; setOffset(10.5)
+            local stoppedConnection
+            stoppedConnection = track.Stopped:Connect(function()
+                if stoppedConnection then pcall(function() stoppedConnection:Disconnect() end) end
+                task.wait(0.5); if not states["ANIM SPEED"] then return end
+                emoteAtivo = false; if not character:FindFirstChildOfClass("Tool") then setOffset(0) end
+            end)
+            table.insert(animSpeedConnections, stoppedConnection)
+        end))
+        table.insert(animSpeedConnections, character.ChildRemoved:Connect(function(obj) if obj:IsA("Tool") and not emoteAtivo then setOffset(0) end end))
+    end
+    if player.Character then aplicarSistema(player.Character) end
+    table.insert(animSpeedConnections, player.CharacterAdded:Connect(function(character) task.wait(0.15); aplicarSistema(character) end))
+end,
+function()
+    for _, c in ipairs(animSpeedConnections) do pcall(function() c:Disconnect() end) end
+    animSpeedConnections = {}
+    if player.Character then local p = player.Character:FindFirstChild("N4T_Emote_GlitchPart"); if p then pcall(function() p:Destroy() end) end end
 end)
 
 -- Логика открытия/закрытия меню
@@ -931,15 +1078,9 @@ miniBtn.MouseButton1Click:Connect(function()
         menu.Visible = true
         menu.Size = UDim2.new(0, 0, 0, 0)
         menu.Position = UDim2.new(0.5, 0, 0.5, 0)
-        TweenService:Create(menu, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-            Size = UDim2.new(0, 600, 0, 500),
-            Position = UDim2.new(0.5, -300, 0.5, -250)
-        }):Play()
+        TweenService:Create(menu, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = UDim2.new(0, 600, 0, 500), Position = UDim2.new(0.5, -300, 0.5, -250)}):Play()
     else
-        local tween = TweenService:Create(menu, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-            Size = UDim2.new(0, 0, 0, 0),
-            Position = UDim2.new(0.5, 0, 0.5, 0)
-        })
+        local tween = TweenService:Create(menu, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {Size = UDim2.new(0, 0, 0, 0), Position = UDim2.new(0.5, 0, 0.5, 0)})
         tween:Play()
         tween.Completed:Connect(function() menu.Visible = false end)
     end
@@ -949,19 +1090,11 @@ end)
 local dragging, dragInput, dragStart, startPos
 miniBtn.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-        dragging = true
-        dragStart = input.Position
-        startPos = miniBtn.Position
-        input.Changed:Connect(function()
-            if input.UserInputState == Enum.UserInputState.End then dragging = false end
-        end)
+        dragging = true; dragStart = input.Position; startPos = miniBtn.Position
+        input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then dragging = false end end)
     end
 end)
-miniBtn.InputChanged:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-        dragInput = input
-    end
-end)
+miniBtn.InputChanged:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then dragInput = input end end)
 UserInputService.InputChanged:Connect(function(input)
     if dragging and input == dragInput then
         local delta = input.Position - dragStart
