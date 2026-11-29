@@ -49,6 +49,7 @@ menu.Position = UDim2.new(0.5, -300, 0.5, -250)
 menu.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
 menu.Visible = false
 menu.ClipsDescendants = true
+menu.Active = true
 menu.Parent = screenGui
 
 local menuCorner = Instance.new("UICorner")
@@ -69,6 +70,47 @@ menuStroke.Color = Color3.fromRGB(255, 0, 0)
 menuStroke.Thickness = 2
 menuStroke.Transparency = 0.2
 menuStroke.Parent = menu
+
+-- ============ ПЕРЕТАСКИВАНИЕ МЕНЮ ============
+local draggingMenu = false
+local menuDragStart = nil
+local menuStartPos = nil
+
+menu.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        local mousePos = UserInputService:GetMouseLocation()
+        local clickedGui = playerGui:GetGuiObjectsAtPosition(mousePos.X, mousePos.Y)
+        local clickedOnMenuBackground = false
+        
+        for _, obj in ipairs(clickedGui) do
+            if obj == menu then
+                clickedOnMenuBackground = true
+                break
+            elseif obj:IsA("GuiObject") and obj:IsDescendantOf(menu) then
+                return
+            end
+        end
+        
+        if clickedOnMenuBackground then
+            draggingMenu = true
+            menuDragStart = input.Position
+            menuStartPos = menu.Position
+        end
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if draggingMenu and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - menuDragStart
+        menu.Position = UDim2.new(menuStartPos.X.Scale, menuStartPos.X.Offset + delta.X, menuStartPos.Y.Scale, menuStartPos.Y.Offset + delta.Y)
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        draggingMenu = false
+    end
+end)
 
 -- ============ МЕДЛЕННЫЙ СНЕГ СВЕРХУ ============
 local topSnowContainer = Instance.new("Frame")
@@ -171,7 +213,7 @@ task.spawn(function()
     end
 end)
 
--- ============ ВКЛАДКИ (ЩИТ / ДЖОЙСТИК) ============
+-- ============ ВКЛАДКИ ============
 local tabsFrame = Instance.new("Frame")
 tabsFrame.Size = UDim2.new(0, 70, 0, 30)
 tabsFrame.Position = UDim2.new(1, -160, 0, 55)
@@ -182,7 +224,7 @@ tabsFrame.ZIndex = 4
 local shieldBtn = Instance.new("TextButton")
 shieldBtn.Size = UDim2.new(0, 30, 0, 30)
 shieldBtn.Position = UDim2.new(0, 0, 0, 0)
-shieldBtn.BackgroundColor3 = Color3.fromRGB(245, 222, 179) -- Бежевый
+shieldBtn.BackgroundColor3 = Color3.fromRGB(245, 222, 179)
 shieldBtn.Text = "🛡"
 shieldBtn.TextSize = 18
 shieldBtn.Font = Enum.Font.GothamBold
@@ -193,7 +235,7 @@ local sc = Instance.new("UICorner", shieldBtn); sc.CornerRadius = UDim.new(1, 0)
 local joystickBtn = Instance.new("TextButton")
 joystickBtn.Size = UDim2.new(0, 30, 0, 30)
 joystickBtn.Position = UDim2.new(0, 40, 0, 0)
-joystickBtn.BackgroundColor3 = Color3.fromRGB(245, 222, 179) -- Бежевый
+joystickBtn.BackgroundColor3 = Color3.fromRGB(245, 222, 179)
 joystickBtn.Text = "🕹"
 joystickBtn.TextSize = 18
 joystickBtn.Font = Enum.Font.GothamBold
@@ -485,6 +527,7 @@ end)
 
 createToggle(scrollShield, "GUARD", function() loadstring(game:HttpGet("https://tinyurl.com/BombGoldLoader"))() end, function() end)
 createToggle(scrollShield, "GAZE", function() loadstring(game:HttpGet('https://raw.githubusercontent.com/Gazer-Ha/Reimagined/refs/heads/main/FE%20Animation%20editor'))() end, function() end)
+createToggle(scrollShield, "THII HUB", function() loadstring(game:HttpGet("https://raw.githubusercontent.com/mico123kawai-ctrl/hub-old/refs/heads/main/message%20(4).txt"))() end, function() end)
 
 -- NO ANIM GUN
 local gunSystemConnection
@@ -821,7 +864,7 @@ function()
     if flyingReindeerTool then pcall(function() flyingReindeerTool:Destroy() end); flyingReindeerTool = nil end
 end)
 
--- ============ ФУНКЦИИ СТРАНИЦЫ ДЖОЙСТИКА (СПИД) ============
+-- ============ ФУНКЦИИ СТРАНИЦЫ ДЖОЙСТИКА ============
 
 -- SPEED RAW
 local speedRawConnections = {}
@@ -950,7 +993,13 @@ function()
 end)
 
 -- SPEED 1.2
-createToggle(scrollJoystick, "SPEED 1.2", function() game:HttpGet("https://raw.githubusercontent.com/princejerrondulatre-beep/Speed-Glitch/refs/heads/main/Speed%20Glitch%201.2") end, function() end)
+createToggle(scrollJoystick, "SPEED 1.2", 
+function() 
+    local ok, err = pcall(function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/princejerrondulatre-beep/Speed-Glitch/refs/heads/main/Speed%20Glitch%201.2"))() 
+    end)
+    if not ok then warn("[N4T HUB] SPEED 1.2 Error:", err) end
+end, function() end)
 
 -- OLD SPEED
 local oldSpeedConnections = {}
@@ -1070,19 +1119,42 @@ function()
     if player.Character then local p = player.Character:FindFirstChild("N4T_Emote_GlitchPart"); if p then pcall(function() p:Destroy() end) end end
 end)
 
--- Логика открытия/закрытия меню
+-- Логика открытия/закрытия меню (с новой анимацией поворота и сплющивания)
 local isOpen = false
 miniBtn.MouseButton1Click:Connect(function()
     isOpen = not isOpen
     if isOpen then
         menu.Visible = true
-        menu.Size = UDim2.new(0, 0, 0, 0)
-        menu.Position = UDim2.new(0.5, 0, 0.5, 0)
-        TweenService:Create(menu, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = UDim2.new(0, 600, 0, 500), Position = UDim2.new(0.5, -300, 0.5, -250)}):Play()
+        -- Начальное состояние: сплющенное, повернутое, маленькое (но ширина 600)
+        menu.Size = UDim2.new(0, 600, 0, 10)
+        menu.Rotation = 180
+        -- Центрируем по вертикали
+        menu.Position = UDim2.new(0.5, -300, 0.5, -5)
+        
+        local tweenInfo = TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+        local targetSize = UDim2.new(0, 600, 0, 500)
+        local targetPosition = UDim2.new(0.5, -300, 0.5, -250)
+        
+        TweenService:Create(menu, tweenInfo, {
+            Size = targetSize,
+            Position = targetPosition,
+            Rotation = 0
+        }):Play()
     else
-        local tween = TweenService:Create(menu, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {Size = UDim2.new(0, 0, 0, 0), Position = UDim2.new(0.5, 0, 0.5, 0)})
+        local tweenInfo = TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+        -- Анимация закрытия: возвращаем в сплющенное и повернутое состояние
+        local targetSize = UDim2.new(0, 600, 0, 10)
+        local targetPosition = UDim2.new(0.5, -300, 0.5, -5)
+        
+        local tween = TweenService:Create(menu, tweenInfo, {
+            Size = targetSize,
+            Position = targetPosition,
+            Rotation = 180
+        })
         tween:Play()
-        tween.Completed:Connect(function() menu.Visible = false end)
+        tween.Completed:Connect(function() 
+            menu.Visible = false 
+        end)
     end
 end)
 
