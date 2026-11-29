@@ -5,6 +5,7 @@ local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
 
 local states = {}
 local toggles = {}
@@ -26,7 +27,7 @@ local miniBtn = Instance.new("ImageButton")
 miniBtn.Name = "MiniBtn"
 miniBtn.Size = UDim2.new(0, 50, 0, 50)
 miniBtn.Position = UDim2.new(1, -70, 0, 70)
-miniBtn.Image = "rbxassetid://86386616363542"
+miniBtn.Image = "rbxassetid://103524708153188"
 miniBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 miniBtn.BackgroundTransparency = 1
 miniBtn.ScaleType = Enum.ScaleType.Crop
@@ -181,7 +182,7 @@ nameLabel.BackgroundTransparency = 1
 nameLabel.Text = "kwitypae"
 nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 nameLabel.TextXAlignment = Enum.TextXAlignment.Left
-nameLabel.Font = Enum.Font.GothamBlack
+nameLabel.Font = Enum.Font.SourceSans
 nameLabel.TextSize = 22
 nameLabel.Parent = profileFrame
 nameLabel.ZIndex = 4
@@ -192,7 +193,7 @@ statusLabel.Position = UDim2.new(0, 110, 0, 45)
 statusLabel.BackgroundTransparency = 1
 statusLabel.Text = "OWNER👑"
 statusLabel.TextXAlignment = Enum.TextXAlignment.Left
-statusLabel.Font = Enum.Font.GothamBold
+statusLabel.Font = Enum.Font.SourceSans
 statusLabel.TextSize = 16
 statusLabel.Parent = profileFrame
 statusLabel.ZIndex = 4
@@ -215,8 +216,8 @@ end)
 
 -- ============ ВКЛАДКИ ============
 local tabsFrame = Instance.new("Frame")
-tabsFrame.Size = UDim2.new(0, 70, 0, 30)
-tabsFrame.Position = UDim2.new(1, -160, 0, 55)
+tabsFrame.Size = UDim2.new(0, 110, 0, 30)
+tabsFrame.Position = UDim2.new(1, -190, 0, 55)
 tabsFrame.BackgroundTransparency = 1
 tabsFrame.Parent = profileFrame
 tabsFrame.ZIndex = 4
@@ -227,21 +228,32 @@ shieldBtn.Position = UDim2.new(0, 0, 0, 0)
 shieldBtn.BackgroundColor3 = Color3.fromRGB(245, 222, 179)
 shieldBtn.Text = "🛡"
 shieldBtn.TextSize = 18
-shieldBtn.Font = Enum.Font.GothamBold
+shieldBtn.Font = Enum.Font.SourceSans
 shieldBtn.Parent = tabsFrame
 shieldBtn.ZIndex = 5
 local sc = Instance.new("UICorner", shieldBtn); sc.CornerRadius = UDim.new(1, 0)
 
 local joystickBtn = Instance.new("TextButton")
 joystickBtn.Size = UDim2.new(0, 30, 0, 30)
-joystickBtn.Position = UDim2.new(0, 40, 0, 0)
+joystickBtn.Position = UDim2.new(0, 35, 0, 0)
 joystickBtn.BackgroundColor3 = Color3.fromRGB(245, 222, 179)
 joystickBtn.Text = "🕹"
 joystickBtn.TextSize = 18
-joystickBtn.Font = Enum.Font.GothamBold
+joystickBtn.Font = Enum.Font.SourceSans
 joystickBtn.Parent = tabsFrame
 joystickBtn.ZIndex = 5
 local jc = Instance.new("UICorner", joystickBtn); jc.CornerRadius = UDim.new(1, 0)
+
+local skyBtn = Instance.new("TextButton")
+skyBtn.Size = UDim2.new(0, 30, 0, 30)
+skyBtn.Position = UDim2.new(0, 70, 0, 0)
+skyBtn.BackgroundColor3 = Color3.fromRGB(245, 222, 179)
+skyBtn.Text = "🌩"
+skyBtn.TextSize = 18
+skyBtn.Font = Enum.Font.SourceSans
+skyBtn.Parent = tabsFrame
+skyBtn.ZIndex = 5
+local skc = Instance.new("UICorner", skyBtn); skc.CornerRadius = UDim.new(1, 0)
 
 -- ============ СПИСОК ИГРОКОВ ============
 local playersList = Instance.new("ScrollingFrame")
@@ -282,7 +294,7 @@ local function updatePlayersList()
             playerRow.Size = UDim2.new(1, -10, 0, 24)
             playerRow.BackgroundTransparency = 1
             playerRow.TextXAlignment = Enum.TextXAlignment.Left
-            playerRow.Font = Enum.Font.GothamBold
+            playerRow.Font = Enum.Font.SourceSans
             playerRow.TextSize = 13
             playerRow.Text = "  " .. p.Name .. "  •  PLAYERS ❄️"
             playerRow.TextColor3 = playerColors[(index % #playerColors) + 1]
@@ -323,39 +335,18 @@ for i = 1, 40 do
     flakeTween:Play()
 end
 
--- ============ НОВОГОДНИЕ ДЕКОРАЦИИ ВНИЗУ ============
-local snowman = Instance.new("ImageLabel")
-snowman.Size = UDim2.new(0, 100, 0, 100)
-snowman.Position = UDim2.new(0, 10, 1, -110)
-snowman.BackgroundTransparency = 1
-snowman.Image = "rbxassetid://94671619473297"
-snowman.ScaleType = Enum.ScaleType.Fit
-snowman.Parent = menu
-snowman.ZIndex = 10
-snowman.Active = false
-snowman.Interactable = false
-
-local tree = Instance.new("ImageLabel")
-tree.Size = UDim2.new(0, 120, 0, 140)
-tree.Position = UDim2.new(1, -130, 1, -150)
-tree.BackgroundTransparency = 1
-tree.Image = "rbxassetid://126053003100682"
-tree.ScaleType = Enum.ScaleType.Fit
-tree.Parent = menu
-tree.ZIndex = 10
-tree.Active = false
-tree.Interactable = false
-
-local gift = Instance.new("ImageLabel")
-gift.Size = UDim2.new(0, 80, 0, 80)
-gift.Position = UDim2.new(1, -220, 1, -90)
-gift.BackgroundTransparency = 1
-gift.Image = "rbxassetid://84444275140541"
-gift.ScaleType = Enum.ScaleType.Fit
-gift.Parent = menu
-gift.ZIndex = 10
-gift.Active = false
-gift.Interactable = false
+-- ============ НОВОГОДНЯЯ КАРТИНКА С КОТИКОМ В ПРАВОМ НИЗУ ============
+local catImage = Instance.new("ImageLabel")
+catImage.Name = "CatImage"
+catImage.Size = UDim2.new(0, 160, 0, 120)
+catImage.Position = UDim2.new(1, -170, 1, -130)
+catImage.BackgroundTransparency = 1
+catImage.Image = "rbxassetid://99146587410747"
+catImage.ScaleType = Enum.ScaleType.Fit
+catImage.Parent = menu
+catImage.ZIndex = 10
+catImage.Active = false
+catImage.Interactable = false
 
 -- ============ ГИРЛЯНДА ============
 local garland = Instance.new("Frame")
@@ -379,7 +370,7 @@ for i = 1, 10 do
     bulbCorner.Parent = bulb
 end
 
--- ============ КОНТЕЙНЕРЫ ДЛЯ КНОПОК (ВКЛАДКИ) ============
+-- ============ КОНТЕЙНЕРЫ ДЛЯ КНОПОК ============
 local scrollShield = Instance.new("ScrollingFrame")
 scrollShield.Size = UDim2.new(1, -20, 1, -290)
 scrollShield.Position = UDim2.new(0, 10, 0, 200)
@@ -416,18 +407,48 @@ listLayoutJoystick.Padding = UDim.new(0, 10)
 listLayoutJoystick.SortOrder = Enum.SortOrder.LayoutOrder
 listLayoutJoystick.Parent = scrollJoystick
 
+local scrollSky = Instance.new("ScrollingFrame")
+scrollSky.Size = UDim2.new(1, -20, 1, -290)
+scrollSky.Position = UDim2.new(0, 10, 0, 200)
+scrollSky.BackgroundTransparency = 1
+scrollSky.BorderSizePixel = 0
+scrollSky.ScrollBarThickness = 4
+scrollSky.ScrollBarImageColor3 = Color3.fromRGB(255, 50, 50)
+scrollSky.CanvasSize = UDim2.new(0, 0, 0, 0)
+scrollSky.AutomaticCanvasSize = Enum.AutomaticSize.Y
+scrollSky.Parent = menu
+scrollSky.ZIndex = 4
+scrollSky.Visible = false
+
+local listLayoutSky = Instance.new("UIListLayout")
+listLayoutSky.Padding = UDim.new(0, 10)
+listLayoutSky.SortOrder = Enum.SortOrder.LayoutOrder
+listLayoutSky.Parent = scrollSky
+
 -- Переключение вкладок
 shieldBtn.MouseButton1Click:Connect(function()
     scrollShield.Visible = true
     scrollJoystick.Visible = false
+    scrollSky.Visible = false
     shieldBtn.BackgroundColor3 = Color3.fromRGB(200, 180, 140)
     joystickBtn.BackgroundColor3 = Color3.fromRGB(245, 222, 179)
+    skyBtn.BackgroundColor3 = Color3.fromRGB(245, 222, 179)
 end)
 joystickBtn.MouseButton1Click:Connect(function()
     scrollShield.Visible = false
     scrollJoystick.Visible = true
+    scrollSky.Visible = false
     shieldBtn.BackgroundColor3 = Color3.fromRGB(245, 222, 179)
     joystickBtn.BackgroundColor3 = Color3.fromRGB(200, 180, 140)
+    skyBtn.BackgroundColor3 = Color3.fromRGB(245, 222, 179)
+end)
+skyBtn.MouseButton1Click:Connect(function()
+    scrollShield.Visible = false
+    scrollJoystick.Visible = false
+    scrollSky.Visible = true
+    shieldBtn.BackgroundColor3 = Color3.fromRGB(245, 222, 179)
+    joystickBtn.BackgroundColor3 = Color3.fromRGB(245, 222, 179)
+    skyBtn.BackgroundColor3 = Color3.fromRGB(200, 180, 140)
 end)
 
 -- Функция создания переключателя
@@ -461,7 +482,7 @@ local function createToggle(parent, name, onFunc, offFunc)
     label.Text = name
     label.TextColor3 = Color3.fromRGB(255, 200, 200)
     label.TextXAlignment = Enum.TextXAlignment.Left
-    label.Font = Enum.Font.GothamBold
+    label.Font = Enum.Font.SourceSans
     label.TextSize = 14
     label.Parent = btn
     label.ZIndex = 6
@@ -472,7 +493,7 @@ local function createToggle(parent, name, onFunc, offFunc)
     status.BackgroundTransparency = 1
     status.Text = "OFF"
     status.TextColor3 = Color3.fromRGB(255, 80, 80)
-    status.Font = Enum.Font.GothamBold
+    status.Font = Enum.Font.SourceSans
     status.TextSize = 14
     status.Parent = btn
     status.ZIndex = 6
@@ -498,6 +519,50 @@ local function createToggle(parent, name, onFunc, offFunc)
                 if t.off then pcall(t.off) end
             end)
         end
+    end)
+end
+
+-- Функция создания кнопки (без статуса)
+local function createActionButton(parent, name, onClick)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, 40)
+    btn.BackgroundColor3 = Color3.fromRGB(30, 10, 10)
+    btn.Text = ""
+    btn.AutoButtonColor = false
+    btn.Parent = parent
+    btn.ZIndex = 5
+
+    local btnCorner = Instance.new("UICorner")
+    btnCorner.CornerRadius = UDim.new(0, 8)
+    btnCorner.Parent = btn
+
+    local btnSnowflake = Instance.new("ImageLabel")
+    btnSnowflake.Size = UDim2.new(0, 16, 0, 16)
+    btnSnowflake.Position = UDim2.new(0, 8, 0.5, -8)
+    btnSnowflake.BackgroundTransparency = 1
+    btnSnowflake.Image = "rbxassetid://1741725410"
+    btnSnowflake.ImageColor3 = Color3.fromRGB(255, 100, 100)
+    btnSnowflake.ImageTransparency = 0.3
+    btnSnowflake.Parent = btn
+    btnSnowflake.ZIndex = 6
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -32, 1, 0)
+    label.Position = UDim2.new(0, 32, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = name
+    label.TextColor3 = Color3.fromRGB(255, 200, 200)
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Font = Enum.Font.SourceSans
+    label.TextSize = 14
+    label.Parent = btn
+    label.ZIndex = 6
+
+    btn.MouseButton1Click:Connect(function()
+        btn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+        task.wait(0.1)
+        btn.BackgroundColor3 = Color3.fromRGB(30, 10, 10)
+        task.spawn(function() pcall(onClick) end)
     end)
 end
 
@@ -528,6 +593,7 @@ end)
 createToggle(scrollShield, "GUARD", function() loadstring(game:HttpGet("https://tinyurl.com/BombGoldLoader"))() end, function() end)
 createToggle(scrollShield, "GAZE", function() loadstring(game:HttpGet('https://raw.githubusercontent.com/Gazer-Ha/Reimagined/refs/heads/main/FE%20Animation%20editor'))() end, function() end)
 createToggle(scrollShield, "THII HUB", function() loadstring(game:HttpGet("https://raw.githubusercontent.com/mico123kawai-ctrl/hub-old/refs/heads/main/message%20(4).txt"))() end, function() end)
+createToggle(scrollShield, "Kaywxzstumblr", function() loadstring(game:HttpGet("https://gist.githubusercontent.com/kaywxzstumblr/334ff80c087bf16b05e9485a13c8ce96/raw/015f987ffee1be42b2a2b405ed587064f7b87c08/gistfile1.txt", true))() end, function() end)
 
 -- NO ANIM GUN
 local gunSystemConnection
@@ -574,7 +640,7 @@ function()
     o.AnchorPoint = Vector2.new(.5,0)
     o.Position = UDim2.new(.5,0,.08,0)
     o.Size = UDim2.fromOffset(300,50)
-    o.Font = Enum.Font.GothamBold
+    o.Font = Enum.Font.SourceSans
     o.TextSize = 34
     o.TextColor3 = Color3.new(1,1,1)
     o.TextStrokeTransparency = 0
@@ -1119,22 +1185,78 @@ function()
     if player.Character then local p = player.Character:FindFirstChild("N4T_Emote_GlitchPart"); if p then pcall(function() p:Destroy() end) end end
 end)
 
--- Логика открытия/закрытия меню (с новой анимацией поворота и сплющивания)
+-- ============ ФУНКЦИИ СТРАНИЦЫ МОЛНИИ (SKY) ============
+createActionButton(scrollSky, "SKY 1", function()
+    for _, v in ipairs(Lighting:GetChildren()) do if v:IsA("Sky") then v:Destroy() end end
+    local sky = Instance.new("Sky")
+    sky.SkyboxBk = "rbxassetid://89366633020960"
+    sky.SkyboxDn = "rbxassetid://116309195857720"
+    sky.SkyboxFt = "rbxassetid://120341099215321"
+    sky.SkyboxLf = "rbxassetid://91812928190255"
+    sky.SkyboxRt = "rbxassetid://94423580805320"
+    sky.SkyboxUp = "rbxassetid://110878880655531"
+    sky.StarCount = 0
+    sky.SunAngularSize = 0
+    sky.MoonAngularSize = 0
+    sky.Parent = Lighting
+end)
+
+createActionButton(scrollSky, "SKY 2", function()
+    for _, v in ipairs(Lighting:GetChildren()) do if v:IsA("Sky") then v:Destroy() end end
+    local sky = Instance.new("Sky")
+    sky.Name = "CustomSky"
+    sky.SkyboxBk = "rbxassetid://96872763324980"
+    sky.SkyboxDn = "rbxassetid://136699999413389"
+    sky.SkyboxFt = "rbxassetid://90547004293864"
+    sky.SkyboxLf = "rbxassetid://93704506246640"
+    sky.SkyboxRt = "rbxassetid://86195794785935"
+    sky.SkyboxUp = "rbxassetid://71481407456803"
+    sky.CelestialBodiesShown = false
+    sky.StarCount = 0
+    sky.SunAngularSize = 0
+    sky.MoonAngularSize = 0
+    sky.Parent = Lighting
+end)
+
+createActionButton(scrollSky, "SKY 3", function()
+    for _, obj in ipairs(Lighting:GetChildren()) do if obj:IsA("Sky") then obj:Destroy() end end
+    local success, result = pcall(function() return game:GetObjects("rbxassetid://11486889997") end)
+    if success and result and result[1] then
+        local sky = result[1]
+        if sky:IsA("Sky") then sky.Parent = Lighting end
+    end
+end)
+
+createActionButton(scrollSky, "SKY 4", function()
+    for _, obj in ipairs(Lighting:GetChildren()) do if obj:IsA("Sky") then obj:Destroy() end end
+    local success, result = pcall(function() return game:GetObjects("rbxassetid://121604797582981") end)
+    if success and result and result[1] then
+        local sky = result[1]
+        if sky:IsA("Sky") then sky.Parent = Lighting end
+    end
+end)
+
+createActionButton(scrollSky, "SKY 5", function()
+    for _, obj in ipairs(Lighting:GetChildren()) do if obj:IsA("Sky") then obj:Destroy() end end
+    local success, result = pcall(function() return game:GetObjects("rbxassetid://106377173007538") end)
+    if success and result and result[1] then
+        local sky = result[1]
+        if sky:IsA("Sky") then sky.Parent = Lighting end
+    end
+end)
+
+-- ============ ЛОГИКА ОТКРЫТИЯ/ЗАКРЫТИЯ МЕНЮ ============
 local isOpen = false
 miniBtn.MouseButton1Click:Connect(function()
     isOpen = not isOpen
     if isOpen then
         menu.Visible = true
-        -- Начальное состояние: сплющенное, повернутое, маленькое (но ширина 600)
         menu.Size = UDim2.new(0, 600, 0, 10)
         menu.Rotation = 180
-        -- Центрируем по вертикали
         menu.Position = UDim2.new(0.5, -300, 0.5, -5)
-        
         local tweenInfo = TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
         local targetSize = UDim2.new(0, 600, 0, 500)
         local targetPosition = UDim2.new(0.5, -300, 0.5, -250)
-        
         TweenService:Create(menu, tweenInfo, {
             Size = targetSize,
             Position = targetPosition,
@@ -1142,19 +1264,15 @@ miniBtn.MouseButton1Click:Connect(function()
         }):Play()
     else
         local tweenInfo = TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-        -- Анимация закрытия: возвращаем в сплющенное и повернутое состояние
         local targetSize = UDim2.new(0, 600, 0, 10)
         local targetPosition = UDim2.new(0.5, -300, 0.5, -5)
-        
         local tween = TweenService:Create(menu, tweenInfo, {
             Size = targetSize,
             Position = targetPosition,
             Rotation = 180
         })
         tween:Play()
-        tween.Completed:Connect(function() 
-            menu.Visible = false 
-        end)
+        tween.Completed:Connect(function() menu.Visible = false end)
     end
 end)
 
